@@ -1,0 +1,71 @@
+name: SolidCraft plugin
+# Push a tag solidcraft-v<version> matching solidcraft/plugin/Cargo.toml to publish.
+# Pull requests that touch solidcraft/ build and test without publishing.
+on:
+  push:
+    tags: ['solidcraft-v*']
+  pull_request:
+    paths: ['solidcraft/**', '.github/workflows/solidcraft-plugin.yml', '.github/scripts/release.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: solidcraft/plugin
+      - name: Install wasm-tools
+        run: cargo install wasm-tools --locked
+      - name: Verify version tag
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(grep -m1 '^version' solidcraft/plugin/Cargo.toml | cut -d'"' -f2)
+          test "$GITHUB_REF_NAME" = "solidcraft-v$version"
+      - name: Build and test both packages
+        run: ./solidcraft/build.sh
+      - name: Generated plugin.json is committed
+        run: git diff --exit-code solidcraft/package/printable-threads/plugin.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: solidcraft-plugin
+          path: solidcraft/dist/*.zip
+          if-no-files-found: error
+  publish:
+    if: startsWith(github.ref, 'refs/tags/solidcraft-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-solidcraft
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: solidcraft-plugin
+          path: dist
+      - name: Publish the versioned release
+        run: |
+          (cd dist && sha256sum -- *.zip > SHA256SUMS.txt)
+          python3 .github/scripts/release.py notes --product solidcraft --tag "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" --source solidcraft/CHANGELOG.md --first-section dist > notes.md
+          gh release create "$RELEASE_TAG" dist/* --verify-tag --latest=false \
+            --title "Printable Threads for SolidCraft ${RELEASE_TAG#solidcraft-v}" --notes-file notes.md
+      - name: Refresh the one-click solidcraft-latest release
+        run: |
+          python3 .github/scripts/release.py stable --product solidcraft dist stable
+          python3 .github/scripts/release.py notes --product solidcraft --tag solidcraft-latest \
+            --repo "$GITHUB_REPOSITORY" --source solidcraft/CHANGELOG.md --first-section stable > latest.md
+          gh release delete solidcraft-latest --cleanup-tag --yes || true
+          gh release create solidcraft-latest stable/* --target "$GITHUB_SHA" --latest=false \
+            --title "Printable Threads for SolidCraft: latest (${RELEASE_TAG#solidcraft-v})" --notes-file latest.md

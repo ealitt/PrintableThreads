@@ -6,3 +6,6 @@ dist/
 *.pfx
 *.p8
 *.keychain-db
+solidcraft/plugin/target/
+solidcraft/dist/
+solidcraft/package/printable-threads/*.wasm

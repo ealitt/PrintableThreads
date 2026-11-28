@@ -1,0 +1,53 @@
+name: Refresh one-click downloads
+# Point fusion-latest or solidcraft-latest at an existing versioned release, without rebuilding:
+# for example after v0.5.5 was released before these rolling releases existed. The release
+# workflows do this themselves on every new release.
+on:
+  workflow_dispatch:
+    inputs:
+      product:
+        description: Which program
+        type: choice
+        options: [fusion, solidcraft]
+        required: true
+      tag:
+        description: Existing release tag, e.g. v0.5.5 or solidcraft-v0.3.1
+        required: true
+permissions:
+  contents: read
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ inputs.product }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PRODUCT: ${{ inputs.product }}
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - name: Download the release's assets
+        run: |
+          case "$PRODUCT:$RELEASE_TAG" in
+            fusion:v*|solidcraft:solidcraft-v*) ;;
+            *) echo "::error::$RELEASE_TAG is not a $PRODUCT release tag"; exit 1 ;;
+          esac
+          gh release download "$RELEASE_TAG" --dir dist
+      - name: Refresh the rolling release
+        run: |
+          if [ "$PRODUCT" = fusion ]; then
+            source="docs/RELEASE-${RELEASE_TAG#v}.md"; extra=(); version="$RELEASE_TAG"; name=Fusion
+          else
+            source=solidcraft/CHANGELOG.md; extra=(--first-section); version="${RELEASE_TAG#solidcraft-v}"; name=SolidCraft
+          fi
+          python3 .github/scripts/release.py stable --product "$PRODUCT" dist stable
+          python3 .github/scripts/release.py notes --product "$PRODUCT" --tag "$PRODUCT-latest" \
+            --repo "$GITHUB_REPOSITORY" --source "$source" "${extra[@]}" stable > latest.md
+          gh release delete "$PRODUCT-latest" --cleanup-tag --yes || true
+          gh release create "$PRODUCT-latest" stable/* --target "$(git rev-parse HEAD)" --latest=false \
+            --title "Printable Threads for $name: latest ($version)" --notes-file latest.md

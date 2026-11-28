@@ -1,0 +1,12 @@
+{
+ "entry": "list",
+ "description": "An empty design has no recipes",
+ "params": {},
+ "expect": {
+  "reply": {
+   "result": {
+    "operations": []
+   }
+  }
+ }
+}

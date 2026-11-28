@@ -1,0 +1,20 @@
+{
+ "entry": "create",
+ "description": "Ribbed screw with a two-start rounded trapezoid and a grooved nut",
+ "params": {
+  "style": "rib",
+  "section": "trapezoid",
+  "size": 1.0,
+  "starts": 2
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "bodies": [
+     "PT1 Screw",
+     "PT1 Nut"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,4 @@
+{"entry": "apply", "description": "A 30 x 100 mm rod threaded its whole length: 35 turns, swept in segments, with bevelled groove edges",
+ "design": "rod.sc",
+ "params": {"faces": [{"type": "face", "body": "Rod", "index": 0, "point": [-3.7496384380872883, -14.523780898361773, 74.53770829597752]}]},
+ "expect": {"reply": {"result": {"kind": "shaft", "diameter": 30, "length": 100, "bodies": ["Rod"]}}, "model": {"total": {"volume_mm3": 65800}}, "tolerance": 0.01}}
