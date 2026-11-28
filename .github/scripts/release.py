@@ -42,7 +42,8 @@ def matches(product, folder):
     files = sorted(p.name for p in pathlib.Path(folder).iterdir() if p.is_file())
     found = []
     for pattern, fixed, label in ASSETS[product]:
-        found += [(f, fixed, label) for f in files if re.match(pattern, f)]
+        # A versioned name, or the fixed name already given to it by `stable`.
+        found += [(f, fixed, label) for f in files if re.match(pattern, f) or f == fixed]
     return found
 
 
