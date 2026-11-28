@@ -1,0 +1,2 @@
+{"entry": "create", "description": "A preset alone sets every size: the 8 mm knob screw, not the 12 mm default",
+ "params": {"preset": "small"}, "expect": {"reply": {"result": {"major_diameter": 8, "lead": 2}}}}

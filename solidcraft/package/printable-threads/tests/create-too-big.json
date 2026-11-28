@@ -1,0 +1,12 @@
+{
+ "entry": "create",
+ "description": "A section too large for the pitch is refused before anything is built",
+ "params": {
+  "size": 3.5,
+  "pitch": 3
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "too large for this pitch"
+ }
+}

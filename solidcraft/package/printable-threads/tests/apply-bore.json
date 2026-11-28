@@ -1,0 +1,31 @@
+{
+ "entry": "apply",
+ "description": "Thread a 12 mm through bore as a nut: grown by the tolerance, ribbed inward",
+ "design": "bore.sc",
+ "params": {
+  "faces": [
+   {
+    "type": "face",
+    "body": "Block",
+    "index": 6,
+    "point": [
+     5.808021288556284,
+     -1.505619045999686,
+     8.887674692996624
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "kind": "bore",
+    "diameter": 12,
+    "length": 14,
+    "bodies": [
+     "Block"
+    ]
+   }
+  }
+ }
+}

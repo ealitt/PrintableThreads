@@ -1,27 +1,57 @@
-# Printable Threads for Autodesk Fusion
+# Printable Threads
 
-A dependency-free Python add-in for modeled FDM threads: circular On Center and rounded trapezoidal profiles, 1–4 starts, left/right hand, knob screws, matching nuts/blind caps, cylindrical-face application, and fit coupons. Dimensions are entered with Fusion's native unit-aware controls.
+Modeled, printable FDM threads for two CAD programs, built from the same thread logic:
+circular On Center and rounded trapezoidal sections, 1–4 starts, left/right hand, knob screws,
+matching nuts and blind caps, and threads applied to existing shafts and bores.
+
+- **[Autodesk Fusion add-in](#autodesk-fusion-add-in)**: a dependency-free Python add-in with
+  Create, Apply, Edit and Fit Test.
+- **[SolidCraft plugin](#solidcraft-plugin)**: a sandboxed WebAssembly plugin with Create,
+  Apply, Edit, size presets and a thread list panel. Every thread is parameter-driven
+  SolidCraft history.
+
+## Download
+
+One click downloads the newest build of each:
+
+| For | Download | Then |
+|---|---|---|
+| Fusion on macOS | **[PrintableThreads-Fusion-macOS-unsigned.pkg](https://github.com/ealitt/PrintableThreads/releases/download/fusion-latest/PrintableThreads-Fusion-macOS-unsigned.pkg)** | [Install](#install-the-fusion-add-in) |
+| Fusion on Windows | **[PrintableThreads-Fusion-Windows-unsigned.exe](https://github.com/ealitt/PrintableThreads/releases/download/fusion-latest/PrintableThreads-Fusion-Windows-unsigned.exe)** | [Install](#install-the-fusion-add-in) |
+| Fusion, manual ZIP | [PrintableThreads-Fusion.zip](https://github.com/ealitt/PrintableThreads/releases/download/fusion-latest/PrintableThreads-Fusion.zip) | [Installation guide](docs/INSTALLATION.md) |
+| SolidCraft 0.50 or later | **[PrintableThreads-SolidCraft.zip](https://github.com/ealitt/PrintableThreads/releases/download/solidcraft-latest/PrintableThreads-SolidCraft.zip)** | [Install](#install-the-solidcraft-plugin) |
+| SolidCraft 0.47–0.49 (no panel) | [PrintableThreads-SolidCraft-0.47.zip](https://github.com/ealitt/PrintableThreads/releases/download/solidcraft-latest/PrintableThreads-SolidCraft-0.47.zip) | [Install](#install-the-solidcraft-plugin) |
+
+These links point at the rolling `fusion-latest` and `solidcraft-latest` releases, which the
+release workflows refresh on every release ([Releases](#releases)). Versioned downloads, signed
+Fusion installers when available, and checksums are on the
+[Releases page](https://github.com/ealitt/PrintableThreads/releases). The repository is currently
+private, so downloads need GitHub access.
 
 ## Index
 
-- [Download and install](#download-and-install)
-- [Mac installer blocked: quarantine command and Open Anyway](#mac-installer-blocked)
-- [Windows installer blocked: Unblock and SmartScreen](#windows-installer-blocked)
-- [Windows Defender quarantine or malware detection](#windows-defender-quarantine-or-malware-detection)
-- [Tool commands and parameters](#commands)
-- [Printing and dimensions](#printing-and-dimensions)
-- [Release scope](#release-scope)
-- [Development](#development)
-- [Native validation](#native-validation)
-- [Signing setup](docs/SIGNING-SETUP.md)
+- [Download](#download)
+- [Autodesk Fusion add-in](#autodesk-fusion-add-in): [install](#install-the-fusion-add-in),
+  [Mac installer blocked](#mac-installer-blocked), [Windows installer blocked](#windows-installer-blocked),
+  [Defender](#windows-defender-quarantine-or-malware-detection), [commands](#commands),
+  [printing and dimensions](#printing-and-dimensions), [development](#fusion-development),
+  [signing setup](docs/SIGNING-SETUP.md)
+- [SolidCraft plugin](#solidcraft-plugin): [install](#install-the-solidcraft-plugin),
+  [commands](#solidcraft-commands), [panel](#thread-list-panel), [build](#build-the-solidcraft-plugin),
+  [full plugin guide](solidcraft/README.md)
+- [Releases](#releases)
 
-## Download and install
+## Autodesk Fusion add-in
 
-Download the [0.5.5 release](https://github.com/ealitt/PrintableThreads/releases/tag/v0.5.5):
+A dependency-free Python add-in for modeled FDM threads: circular On Center and rounded
+trapezoidal profiles, 1–4 starts, left/right hand, knob screws, matching nuts/blind caps,
+cylindrical-face application, and fit coupons. Dimensions are entered with Fusion's native
+unit-aware controls. Source: [`PrintableThreads/`](PrintableThreads).
 
-- **[macOS installer (.pkg)](https://github.com/ealitt/PrintableThreads/releases/download/v0.5.5/PrintableThreads-0.5.5-macOS-unsigned.pkg)**
-- **[Windows installer (.exe)](https://github.com/ealitt/PrintableThreads/releases/download/v0.5.5/PrintableThreads-0.5.5-Windows-unsigned.exe)**
-- **[ZIP fallback](https://github.com/ealitt/PrintableThreads/releases/download/v0.5.5/PrintableThreads-0.5.5.zip)**
+### Install the Fusion add-in
+
+Download the installer for your system from [Download](#download) (or a specific version
+from [Releases](https://github.com/ealitt/PrintableThreads/releases), tags `v*`).
 
 Close Fusion, double-click your installer, then reopen Fusion. Open **Design → Solid → Create → Printable Threads** at the bottom of Create. If missing, press **Shift+S → Add-Ins → PrintableThreads → Run**, then enable **Run on Startup**. Fresh installs default to startup enabled; upgrades can retain Fusion's prior preference.
 
@@ -33,25 +63,27 @@ An automated signing workflow is now available, but publisher accounts and crede
 are not configured yet. See [one-time signing setup](docs/SIGNING-SETUP.md). Current
 release files keep their unsigned labels until real platform verification succeeds.
 
-### Mac installer blocked
+#### Mac installer blocked
 
-For the unsigned **0.5.5** package downloaded into your **Downloads** folder, open
-**Terminal** and remove only its quarantine attribute:
+For the unsigned package downloaded into your **Downloads** folder, open
+**Terminal** and remove only its quarantine attribute. The one-click download is named
+`PrintableThreads-Fusion-macOS-unsigned.pkg`; a versioned release's file is
+`PrintableThreads-<version>-macOS-unsigned.pkg`, so change the name to match:
 
 ```sh
-xattr -d com.apple.quarantine ~/Downloads/PrintableThreads-0.5.5-macOS-unsigned.pkg
+xattr -d com.apple.quarantine ~/Downloads/PrintableThreads-Fusion-macOS-unsigned.pkg
 ```
 
 Then open the installer:
 
 ```sh
-open ~/Downloads/PrintableThreads-0.5.5-macOS-unsigned.pkg
+open ~/Downloads/PrintableThreads-Fusion-macOS-unsigned.pkg
 ```
 
 Optionally check the remaining attributes:
 
 ```sh
-xattr -l ~/Downloads/PrintableThreads-0.5.5-macOS-unsigned.pkg
+xattr -l ~/Downloads/PrintableThreads-Fusion-macOS-unsigned.pkg
 ```
 
 If `com.apple.quarantine` is absent, it has been removed. An error saying that the
@@ -68,14 +100,14 @@ managed-device policies can still block installation.
 **System Settings → Privacy & Security → Security → Open Anyway**. Authenticate and
 confirm, then follow the installer. This is [Apple's supported per-file exception](https://support.apple.com/en-us/102445).
 
-### Windows installer blocked
+#### Windows installer blocked
 
 Windows can attach a **Mark of the Web** (`Zone.Identifier`) to downloaded files.
 Its closest equivalent to the Mac command is **Unblock-File**. After checking that
 you trust the download, open **PowerShell** and run:
 
 ```powershell
-Unblock-File -LiteralPath "$env:USERPROFILE\Downloads\PrintableThreads-0.5.5-Windows-unsigned.exe"
+Unblock-File -LiteralPath "$env:USERPROFILE\Downloads\PrintableThreads-Fusion-Windows-unsigned.exe"
 ```
 
 Then double-click the installer in Downloads. If you saved it elsewhere, change the
@@ -92,7 +124,7 @@ For an **unrecognized-app** SmartScreen warning such as **Windows protected your
 Unblocking does not add a signature or override Defender antivirus, Smart App Control,
 or organizational policy; some blocks offer no per-file exception.
 
-### Windows Defender quarantine or malware detection
+#### Windows Defender quarantine or malware detection
 
 A Defender antivirus detection is different from an unsigned/unknown-publisher
 warning. If the installer disappears or Defender reports a threat, open **Windows
@@ -106,7 +138,7 @@ Microsoft's [Protection History guide](https://support.microsoft.com/en-us/windo
 explains quarantine and restore actions; restoration can cause the file to be detected
 again. Avoid disabling antivirus or adding broad folder exclusions to install the add-in.
 
-## Commands
+### Commands
 
 **Create Printable Thread** generates a screw, female member, or matched pair as separate components. The main dialog follows Fusion's Coil workflow and starts with five main values:
 
@@ -160,7 +192,7 @@ Each tool remembers its last valid settings, including changes made before Cance
 
 Settings are stored in `~/Library/Application Support/PrintableThreads/settings.json` on macOS and `%APPDATA%\PrintableThreads\settings.json` on Windows.
 
-## Printing and dimensions
+### Printing and dimensions
 
 Pitch means adjacent-ridge spacing. Lead = starts × pitch. For example, three starts at 2 mm pitch gives 6 mm/revolution. A 12 mm working interval contains two revolutions of each start.
 
@@ -172,19 +204,19 @@ Fusion rejects zero-distance Offset Faces. A thread created with zero tolerance 
 
 Existing operations remain unchanged. Balanced/Custom, Fit Test, and legacy Edit retain static base geometry with stored recipes and regeneration; they are not fully associative native thread features.
 
-## Release scope
+### Fusion release scope
 
 This is a **0.5.5 release**, not a standardized fastener or commercial bottle-thread library. Implemented: circular On Center, rounded trapezoid (radius zero gives sharp trapezoid), axial/radial fit controls, end trimming, standalone entry easing, lobed/cylindrical knobs, independent engagement, caps, multistart, handedness, responsive Custom Graphics preview, basic owned regeneration and cylindrical application.
 
 Deferred from the outline: triangle profile families, separate crest/root radius controls, native conversion of the advanced trapezoidal profiles, shoulder relief/runout, knob edge fillets, hex blanks, standalone face/center placement, manipulators, turns-driven UI, advanced external cut-groove mode, associative legacy regeneration, an add-in dialog for editing native thread groups and custom timeline features. Unsupported selections fail with an explanation. See [validation evidence and outstanding checks](docs/TEST-RESULTS.md).
 
-## Development
+### Fusion development
 
 Run `python3 -m unittest discover -s tests -v` for pure mathematical tests. Run `diagnostics/ThreadGeometryProbe` through Fusion's Scripts dialog for geometry and integration tests. It opens a new document, writes `docs/probe-result.json`, and on success exports an F3D and PNG. It never uses the current user document for test geometry.
 
 The legacy backend uses two exact `TemporaryBRepManager.createHelixWire` rails and a native guided sweep, then kernel boolean clipping and joining. It constructs tangent sketch arcs before sweeping; it does not fillet long helical edges or use a faceted mesh approximation. API details and observed failures are in [API notes](docs/API-NOTES.md).
 
-## Native validation
+### Fusion native validation
 
 The installed 0.5.2 Create and Apply dialogs were exercised in Fusion, including regular external/internal cylinders and timeline insertion before a later feature. Circular clearance checks use actual solid containment on both straight and curved mating faces. Native parameter recomputation, option combinations, and rotated component placement are checked through the user-enabled [local Fusion MCP](http://127.0.0.1:27182/mcp). See [native circular results](docs/native-circular-regression-probe.json) and [installed command evidence](docs/installed-create-False-False-probe.json).
 
@@ -201,3 +233,88 @@ A minimal original F3D template supplies the native editable Coil because [Fusio
 0.5.4 extends Apply and Solid Preview across separate bodies and assembly occurrences. Automatically measured diameter and thread length display at most three significant figures while exact geometry and parameter values are retained. See [cross-body tests](docs/multi-body-probe.json) and [gap/shared-instance tests](docs/multi-body-edge-probe.json).
 
 0.5.5 marks Solid Preview as beta and makes it an on-demand cached snapshot. Parameter edits perform no kernel preview work; Refresh builds a shared tool once for all targets. Automatic heads scale with the thread diameter, custom heads retain their dimensions, and generated bodies retain complete recipes. See [preview and head validation](docs/RELEASE-0.5.5.md).
+
+## SolidCraft plugin
+
+A [SolidCraft](https://solidcraft.io/) plugin with the same thread logic, written in Rust and
+compiled to a sandboxed WebAssembly component: no Python, no installer, no file or network
+access. Everything it builds is ordinary SolidCraft history (Coil, patterns and booleans in one
+timeline folder per thread) driven by `PTn_*` user parameters. Source: [`solidcraft/`](solidcraft);
+full guide: [solidcraft/README.md](solidcraft/README.md).
+
+### Install the SolidCraft plugin
+
+1. [Download](#download) `PrintableThreads-SolidCraft.zip` (SolidCraft 0.50 or later) or
+   `PrintableThreads-SolidCraft-0.47.zip` (0.47–0.49, without the panel).
+2. In SolidCraft open **File › Plugins…**, choose **Install**, pick the zip and confirm. The
+   plugin asks for no folders and no command groups.
+3. Restart SolidCraft. The **Model** tab's **Plugins** group shows **Create Thread**,
+   **Apply Thread**, **Edit Thread** and **Thread List**.
+
+Tested in SolidCraft 0.50 and 0.51.1.
+
+### SolidCraft commands
+
+- **Create Thread**: a knob screw, a nut or cap, or a matched pair. Presets cover knob screws of
+  8–30 mm and 40/70 mm containers with lids. Choose grooved-screw or ribbed-screw pairing,
+  circular or rounded-trapezoid section, starts, hand, print tolerance, edge chamfer, knob and
+  entry taper. SolidCraft previews the result while the form is open.
+- **Apply Thread**: select shafts or bores (detected automatically). Coaxial faces share one
+  helix, and the thread ends flush at each face's ends. Long threads are swept in segments: a
+  30 x 100 mm rod takes about 10 s.
+- **Edit Thread**: select a threaded body to reopen its form, filled in, and rebuild it in place.
+- **Change Parameters**: every size is a `PTn_*` parameter that reshapes the thread live.
+
+### Thread List panel
+
+**Thread List** opens a small panel docked on the left, below the Browser (it can also dock on
+the right). It never docks at the bottom, so the History bar keeps its space. It lists each
+thread's prefix, part, diameter, pitch, section size and tolerance; double-click a row to edit it,
+and press **Refresh** after changing the design. Collapse it with the arrow in its header.
+
+### Build the SolidCraft plugin
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-tools --locked
+./solidcraft/build.sh
+```
+
+The script runs the unit tests, builds both components, checks them with `solidcraft-cli plugin
+check`, runs the host tests in `solidcraft/package/printable-threads/tests` when `solidcraft-cli`
+is installed, and writes both zips to `solidcraft/dist/`.
+
+## Releases
+
+Each program is released on its own version and tag; the workflows build, test and publish
+everything, so a release is one tag push.
+
+| Program | Version lives in | Tag | Workflow | Release assets |
+|---|---|---|---|---|
+| Fusion | `PrintableThreads/PrintableThreads.manifest` | `v<version>`, e.g. `v0.5.6` | [Build installers and release](.github/workflows/release.yml) | `.pkg`, `.exe`, `.zip`, `SHA256SUMS.txt` |
+| SolidCraft | `solidcraft/plugin/Cargo.toml` | `solidcraft-v<version>`, e.g. `solidcraft-v0.3.1` | [SolidCraft plugin](.github/workflows/solidcraft-plugin.yml) | two `.zip`, `SHA256SUMS.txt` |
+
+To publish, update the version, add the notes (`docs/RELEASE-<version>.md` for Fusion, the top
+section of `solidcraft/CHANGELOG.md` for SolidCraft), commit, then push the tag:
+
+```sh
+git tag v0.5.6 && git push origin v0.5.6
+```
+
+```sh
+git tag solidcraft-v0.3.1 && git push origin solidcraft-v0.3.1
+```
+
+The workflow checks that the tag matches the version, builds on its runners (macOS and Windows
+for Fusion, Linux for SolidCraft), runs the tests, and publishes a versioned release whose notes
+start with direct download links. It then refreshes the rolling `fusion-latest` or
+`solidcraft-latest` release with fixed file names, which the [Download](#download) links use.
+The Fusion release stays marked as GitHub's Latest; SolidCraft releases are not. Signed Fusion
+installers are added to a versioned release afterwards by
+[Sign and notarize an existing release](.github/workflows/sign-release.yml) once signing is set
+up ([signing setup](docs/SIGNING-SETUP.md)). Pull requests that touch `solidcraft/` build and test
+the plugin without publishing.
+
+To point a rolling release at an existing version without rebuilding (for example the first
+time, for Fusion v0.5.5), run [Refresh one-click downloads](.github/workflows/latest-downloads.yml)
+from the Actions tab with the program and tag.

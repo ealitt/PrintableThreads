@@ -1,0 +1,1133 @@
+{
+  "id": "printable-threads",
+  "name": "Printable Threads",
+  "version": "0.3.1",
+  "description": "Printable rounded threads: knob screws, matching nuts and caps, and threads on existing shafts and bores, all driven by parameters.",
+  "capabilities": [
+    "commands@0.2",
+    "storage@0.1",
+    "forms@0.1",
+    "ui@0.1"
+  ],
+  "runtime": {
+    "module": "printable-threads.wasm",
+    "data_format": 1,
+    "commands": [
+      "parameters.list",
+      "parameters.change",
+      "sketch.create",
+      "sketch.circle.center",
+      "sketch.line",
+      "sketch.arc.three_point",
+      "sketch.fillet",
+      "sketch.finish",
+      "solid.coil",
+      "solid.pattern.circular",
+      "solid.pattern.rectangular",
+      "solid.cylinder",
+      "solid.combine",
+      "solid.revolve",
+      "solid.extrude",
+      "solid.move",
+      "solid.offset_face",
+      "solid.remove",
+      "timeline.group",
+      "timeline.delete",
+      "inspect.measure",
+      "model.faces",
+      "model.edges",
+      "view.pick",
+      "view.fit",
+      "storage.get",
+      "storage.patch"
+    ],
+    "entries": [
+      {
+        "name": "create",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-icon": "icons/create.svg",
+          "title": "Create Printable Thread",
+          "description": "A knob screw, a matching nut or cap, or both, with printable rounded threads",
+          "properties": {
+            "preset": {
+              "type": "string",
+              "title": "Preset",
+              "default": "medium",
+              "oneOf": [
+                {
+                  "const": "medium",
+                  "title": "Knob screw 12 mm (default)",
+                  "description": "12 mm coil, 3 mm pitch, 2 mm round section, six-lobe knob and 22 mm nut"
+                },
+                {
+                  "const": "small",
+                  "title": "Knob screw 8 mm",
+                  "description": "8 mm coil, 2 mm pitch, 1.2 mm section and 15 mm nut"
+                },
+                {
+                  "const": "large",
+                  "title": "Knob screw 20 mm",
+                  "description": "20 mm coil, 4 mm pitch, 2.5 mm section and 32 mm nut"
+                },
+                {
+                  "const": "xl",
+                  "title": "Knob screw 30 mm",
+                  "description": "30 mm coil, 5 mm pitch, 3 mm section and 44 mm nut"
+                },
+                {
+                  "const": "container-40",
+                  "title": "Container and lid 40 mm",
+                  "description": "A 40 mm neck with a blind screw-on lid, 5 mm pitch, no knob"
+                },
+                {
+                  "const": "container-70",
+                  "title": "Container and lid 70 mm",
+                  "description": "A 70 mm neck with a blind screw-on lid, 6 mm pitch, no knob"
+                },
+                {
+                  "const": "custom",
+                  "title": "Custom",
+                  "description": "Keep the values as entered"
+                }
+              ],
+              "description": "Starting sizes; change any value afterwards",
+              "x-solidcraft-section": "Thread"
+            },
+            "output": {
+              "type": "string",
+              "title": "Make",
+              "x-solidcraft-defaults": [
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "medium"
+                  },
+                  "value": "pair"
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "small"
+                  },
+                  "value": "pair"
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "large"
+                  },
+                  "value": "pair"
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "xl"
+                  },
+                  "value": "pair"
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-40"
+                  },
+                  "value": "pair"
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-70"
+                  },
+                  "value": "pair"
+                }
+              ],
+              "oneOf": [
+                {
+                  "const": "pair",
+                  "title": "Screw and nut",
+                  "description": "A matched pair, side by side"
+                },
+                {
+                  "const": "screw",
+                  "title": "Screw only",
+                  "description": "The male part"
+                },
+                {
+                  "const": "female",
+                  "title": "Nut or cap only",
+                  "description": "The female part"
+                }
+              ],
+              "description": "What to create"
+            },
+            "style": {
+              "type": "string",
+              "title": "Thread style",
+              "default": "groove",
+              "oneOf": [
+                {
+                  "const": "groove",
+                  "title": "Grooved screw, ribbed nut",
+                  "description": "Cut a groove into the screw and join an inward rib to the nut. Shafts keep their outside diameter."
+                },
+                {
+                  "const": "rib",
+                  "title": "Ribbed screw, grooved nut",
+                  "description": "Join a rib onto the screw and cut a groove into the nut. Shafts grow by the section."
+                }
+              ],
+              "description": "Which member carries the raised rib. Thread mating parts with the same style."
+            },
+            "section": {
+              "type": "string",
+              "title": "Section",
+              "default": "circular",
+              "oneOf": [
+                {
+                  "const": "circular",
+                  "title": "Circular, on center",
+                  "description": "A round section centred on the diameter, like Coil with Section On Center"
+                },
+                {
+                  "const": "trapezoid",
+                  "title": "Rounded trapezoid",
+                  "description": "A flat-crested section with rounded crest corners; Section size is its radial height"
+                }
+              ],
+              "description": "The printable section shape"
+            },
+            "diameter": {
+              "type": "number",
+              "title": "Diameter",
+              "x-solidcraft-defaults": [
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "medium"
+                  },
+                  "value": 12.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "small"
+                  },
+                  "value": 8.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "large"
+                  },
+                  "value": 20.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "xl"
+                  },
+                  "value": 30.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-40"
+                  },
+                  "value": 40.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-70"
+                  },
+                  "value": 70.0
+                }
+              ],
+              "minimum": 4.0,
+              "maximum": 150.0,
+              "unit": "mm",
+              "description": "Circular: the section circle's centre diameter. Trapezoid: the screw's root (rib) or outside (groove) diameter."
+            },
+            "pitch": {
+              "type": "number",
+              "title": "Pitch",
+              "x-solidcraft-defaults": [
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "medium"
+                  },
+                  "value": 3.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "small"
+                  },
+                  "value": 2.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "large"
+                  },
+                  "value": 4.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "xl"
+                  },
+                  "value": 5.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-40"
+                  },
+                  "value": 5.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-70"
+                  },
+                  "value": 6.0
+                }
+              ],
+              "minimum": 0.8,
+              "maximum": 12.0,
+              "unit": "mm",
+              "description": "Axial distance between neighbouring ridges. Lead = pitch x starts."
+            },
+            "size": {
+              "type": "number",
+              "title": "Section size",
+              "x-solidcraft-defaults": [
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "medium"
+                  },
+                  "value": 2.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "small"
+                  },
+                  "value": 1.2
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "large"
+                  },
+                  "value": 2.5
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "xl"
+                  },
+                  "value": 3.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-40"
+                  },
+                  "value": 2.5
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-70"
+                  },
+                  "value": 3.0
+                }
+              ],
+              "minimum": 0.25,
+              "maximum": 8.0,
+              "unit": "mm",
+              "description": "Circle diameter, or trapezoid radial height"
+            },
+            "length": {
+              "type": "number",
+              "title": "Screw length",
+              "x-solidcraft-defaults": [
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "medium"
+                  },
+                  "value": 18.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "small"
+                  },
+                  "value": 12.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "large"
+                  },
+                  "value": 30.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "xl"
+                  },
+                  "value": 40.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-40"
+                  },
+                  "value": 12.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-70"
+                  },
+                  "value": 14.0
+                }
+              ],
+              "minimum": 0.0,
+              "maximum": 200.0,
+              "unit": "mm",
+              "description": "Threaded length along the axis"
+            },
+            "starts": {
+              "type": "integer",
+              "title": "Starts",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 4,
+              "description": "Intertwined helices; more starts advance faster per turn"
+            },
+            "left_hand": {
+              "type": "boolean",
+              "title": "Left-hand",
+              "default": false,
+              "description": "Tighten counter-clockwise"
+            },
+            "tolerance": {
+              "type": "number",
+              "title": "Print tolerance",
+              "default": 0.2,
+              "minimum": 0,
+              "maximum": 1,
+              "unit": "mm",
+              "description": "Clearance per side on the nut or bore: 0.2 mm widens the bore by 0.4 mm. The screw stays nominal."
+            },
+            "chamfer": {
+              "type": "number",
+              "title": "Edge chamfer",
+              "default": 0.2,
+              "minimum": 0,
+              "maximum": 1,
+              "unit": "mm",
+              "description": "45° bevel where a groove meets the surface, so the edges print cleanly; capped at a tenth of the section size. 0 for none."
+            },
+            "nut_diameter": {
+              "type": "number",
+              "title": "Nut outside diameter",
+              "x-solidcraft-defaults": [
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "medium"
+                  },
+                  "value": 22.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "small"
+                  },
+                  "value": 15.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "large"
+                  },
+                  "value": 32.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "xl"
+                  },
+                  "value": 44.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-40"
+                  },
+                  "value": 48.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-70"
+                  },
+                  "value": 80.0
+                }
+              ],
+              "minimum": 6.0,
+              "maximum": 250.0,
+              "unit": "mm",
+              "description": "Increase for a thicker wall",
+              "x-solidcraft-section": "Nut or cap",
+              "x-solidcraft-visible-when": {
+                "field": "output",
+                "in": [
+                  "pair",
+                  "female"
+                ]
+              }
+            },
+            "engagement": {
+              "type": "number",
+              "title": "Nut thread length",
+              "x-solidcraft-defaults": [
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "medium"
+                  },
+                  "value": 9.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "small"
+                  },
+                  "value": 6.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "large"
+                  },
+                  "value": 15.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "xl"
+                  },
+                  "value": 20.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-40"
+                  },
+                  "value": 10.0
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-70"
+                  },
+                  "value": 12.0
+                }
+              ],
+              "minimum": 0.5,
+              "maximum": 200.0,
+              "unit": "mm",
+              "description": "Independent of the screw length",
+              "x-solidcraft-visible-when": {
+                "field": "output",
+                "in": [
+                  "pair",
+                  "female"
+                ]
+              }
+            },
+            "blind": {
+              "type": "boolean",
+              "title": "Closed cap",
+              "x-solidcraft-defaults": [
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "medium"
+                  },
+                  "value": false
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "small"
+                  },
+                  "value": false
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "large"
+                  },
+                  "value": false
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "xl"
+                  },
+                  "value": false
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-40"
+                  },
+                  "value": true
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-70"
+                  },
+                  "value": true
+                }
+              ],
+              "description": "Close one end: a cap or lid instead of a through nut",
+              "x-solidcraft-visible-when": {
+                "field": "output",
+                "in": [
+                  "pair",
+                  "female"
+                ]
+              }
+            },
+            "floor": {
+              "type": "number",
+              "title": "Cap floor",
+              "default": 2.0,
+              "minimum": 1.0,
+              "maximum": 50.0,
+              "unit": "mm",
+              "description": "Thickness of the closed end",
+              "x-solidcraft-visible-when": {
+                "all": [
+                  {
+                    "field": "output",
+                    "in": [
+                      "pair",
+                      "female"
+                    ]
+                  },
+                  {
+                    "field": "blind",
+                    "eq": true
+                  }
+                ]
+              }
+            },
+            "knob": {
+              "type": "string",
+              "title": "Head",
+              "x-solidcraft-defaults": [
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "medium"
+                  },
+                  "value": "lobed"
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "small"
+                  },
+                  "value": "lobed"
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "large"
+                  },
+                  "value": "lobed"
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "xl"
+                  },
+                  "value": "lobed"
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-40"
+                  },
+                  "value": "none"
+                },
+                {
+                  "when": {
+                    "field": "preset",
+                    "eq": "container-70"
+                  },
+                  "value": "none"
+                }
+              ],
+              "oneOf": [
+                {
+                  "const": "lobed",
+                  "title": "Lobed knob",
+                  "description": "A hand grip with rounded lobes"
+                },
+                {
+                  "const": "cylinder",
+                  "title": "Round knob",
+                  "description": "A plain cylinder"
+                },
+                {
+                  "const": "none",
+                  "title": "None",
+                  "description": "A plain threaded rod"
+                }
+              ],
+              "description": "Grip on the screw",
+              "x-solidcraft-section": "Screw",
+              "x-solidcraft-visible-when": {
+                "field": "output",
+                "in": [
+                  "pair",
+                  "screw"
+                ]
+              }
+            },
+            "knob_diameter": {
+              "type": "number",
+              "title": "Knob diameter (0 = automatic)",
+              "default": 0.0,
+              "minimum": 0.0,
+              "maximum": 300.0,
+              "unit": "mm",
+              "description": "Automatic follows the thread: max(outside + 2 mm, 1.6 x outside)",
+              "x-solidcraft-visible-when": {
+                "all": [
+                  {
+                    "field": "output",
+                    "in": [
+                      "pair",
+                      "screw"
+                    ]
+                  },
+                  {
+                    "field": "knob",
+                    "in": [
+                      "lobed",
+                      "cylinder"
+                    ]
+                  }
+                ]
+              }
+            },
+            "knob_height": {
+              "type": "number",
+              "title": "Knob height (0 = automatic)",
+              "default": 0.0,
+              "minimum": 0.0,
+              "maximum": 30.0,
+              "unit": "mm",
+              "description": "Automatic follows the thread: 0.3 x outside, 2–12 mm",
+              "x-solidcraft-visible-when": {
+                "all": [
+                  {
+                    "field": "output",
+                    "in": [
+                      "pair",
+                      "screw"
+                    ]
+                  },
+                  {
+                    "field": "knob",
+                    "in": [
+                      "lobed",
+                      "cylinder"
+                    ]
+                  }
+                ]
+              }
+            },
+            "lobes": {
+              "type": "integer",
+              "title": "Lobes",
+              "default": 6,
+              "minimum": 3,
+              "maximum": 12,
+              "x-solidcraft-visible-when": {
+                "all": [
+                  {
+                    "field": "output",
+                    "in": [
+                      "pair",
+                      "screw"
+                    ]
+                  },
+                  {
+                    "field": "knob",
+                    "eq": "lobed"
+                  }
+                ]
+              }
+            },
+            "entry": {
+              "type": "number",
+              "title": "Entry taper",
+              "default": 0.6,
+              "minimum": 0.0,
+              "maximum": 20.0,
+              "unit": "mm",
+              "description": "Eases the screw's tip; 0 for none",
+              "x-solidcraft-visible-when": {
+                "field": "output",
+                "in": [
+                  "pair",
+                  "screw"
+                ]
+              }
+            },
+            "x": {
+              "type": "number",
+              "title": "X",
+              "default": 0.0,
+              "minimum": -10000.0,
+              "maximum": 10000.0,
+              "unit": "mm",
+              "description": "Position of the screw (or the female part alone)",
+              "x-solidcraft-section": "Placement"
+            },
+            "y": {
+              "type": "number",
+              "title": "Y",
+              "default": 0.0,
+              "minimum": -10000.0,
+              "maximum": 10000.0,
+              "unit": "mm",
+              "description": "Position along Y"
+            }
+          },
+          "additionalProperties": true
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Create Thread"
+          }
+        ]
+      },
+      {
+        "name": "apply",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "faces"
+          ],
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-icon": "icons/apply.svg",
+          "title": "Apply Printable Thread",
+          "description": "Thread existing cylindrical faces: a shaft as a screw, a bore as a nut",
+          "properties": {
+            "faces": {
+              "type": "array",
+              "title": "Faces",
+              "minItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "description": "Shafts get the screw thread, bores the nut thread. Several coaxial faces share one helix.",
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              },
+              "x-solidcraft-section": "Thread"
+            },
+            "style": {
+              "type": "string",
+              "title": "Thread style",
+              "default": "groove",
+              "oneOf": [
+                {
+                  "const": "groove",
+                  "title": "Grooved screw, ribbed nut",
+                  "description": "Cut a groove into the screw and join an inward rib to the nut. Shafts keep their outside diameter."
+                },
+                {
+                  "const": "rib",
+                  "title": "Ribbed screw, grooved nut",
+                  "description": "Join a rib onto the screw and cut a groove into the nut. Shafts grow by the section."
+                }
+              ],
+              "description": "Which member carries the raised rib. Thread mating parts with the same style."
+            },
+            "section": {
+              "type": "string",
+              "title": "Section",
+              "default": "circular",
+              "oneOf": [
+                {
+                  "const": "circular",
+                  "title": "Circular, on center",
+                  "description": "A round section centred on the diameter, like Coil with Section On Center"
+                },
+                {
+                  "const": "trapezoid",
+                  "title": "Rounded trapezoid",
+                  "description": "A flat-crested section with rounded crest corners; Section size is its radial height"
+                }
+              ],
+              "description": "The printable section shape"
+            },
+            "pitch": {
+              "type": "number",
+              "title": "Pitch",
+              "default": 3.0,
+              "minimum": 0.8,
+              "maximum": 12.0,
+              "unit": "mm",
+              "description": "Axial distance between neighbouring ridges. Lead = pitch x starts."
+            },
+            "size": {
+              "type": "number",
+              "title": "Section size",
+              "default": 2.0,
+              "minimum": 0.25,
+              "maximum": 8.0,
+              "unit": "mm",
+              "description": "Circle diameter, or trapezoid radial height"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length (0 = whole face)",
+              "default": 0.0,
+              "minimum": 0.0,
+              "maximum": 200.0,
+              "unit": "mm",
+              "description": "Threaded length along the axis"
+            },
+            "starts": {
+              "type": "integer",
+              "title": "Starts",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 4,
+              "description": "Intertwined helices; more starts advance faster per turn"
+            },
+            "left_hand": {
+              "type": "boolean",
+              "title": "Left-hand",
+              "default": false,
+              "description": "Tighten counter-clockwise"
+            },
+            "tolerance": {
+              "type": "number",
+              "title": "Print tolerance",
+              "default": 0.2,
+              "minimum": 0,
+              "maximum": 1,
+              "unit": "mm",
+              "description": "Clearance per side on the nut or bore: 0.2 mm widens the bore by 0.4 mm. The screw stays nominal."
+            },
+            "chamfer": {
+              "type": "number",
+              "title": "Edge chamfer",
+              "default": 0.2,
+              "minimum": 0,
+              "maximum": 1,
+              "unit": "mm",
+              "description": "45° bevel where a groove meets the surface, so the edges print cleanly; capped at a tenth of the section size. 0 for none."
+            },
+            "offset": {
+              "type": "number",
+              "title": "Start offset",
+              "default": 0.0,
+              "minimum": 0.0,
+              "maximum": 200.0,
+              "unit": "mm",
+              "description": "Distance from the face's end to the thread's start",
+              "x-solidcraft-section": "Placement"
+            },
+            "reverse": {
+              "type": "boolean",
+              "title": "Start from the other end",
+              "default": false,
+              "description": "Flips where the thread starts without changing its hand"
+            }
+          },
+          "additionalProperties": true
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Apply Thread"
+          }
+        ]
+      },
+      {
+        "name": "edit",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "x-solidcraft-icon": "icons/edit.svg",
+          "title": "Edit Printable Thread",
+          "description": "Reopen the form that made a body, filled with its values",
+          "properties": {
+            "thread": {
+              "type": "array",
+              "title": "Threaded body",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "body",
+                  "face"
+                ]
+              }
+            }
+          }
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Edit Thread"
+          }
+        ]
+      },
+      {
+        "name": "list",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "title": "List Printable Threads",
+          "description": "The thread recipes kept in this design; opens the Printable Threads panel",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Thread List"
+          }
+        ]
+      }
+    ],
+    "limits": {
+      "fuel": 4000000000,
+      "memory_mib": 64,
+      "deadline_ms": 30000
+    },
+    "ui": {
+      "ui_version": 1,
+      "panels": [
+        {
+          "id": "threads",
+          "title": "Printable Threads",
+          "zones": [
+            "left",
+            "right"
+          ],
+          "layout": {
+            "root": 0,
+            "nodes": [
+              {
+                "widget": {
+                  "group": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Refresh",
+                      "icon": null,
+                      "entry": "list"
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "table": {
+                    "bind": "/threads",
+                    "row_id": "id",
+                    "columns": [
+                      {
+                        "key": "name",
+                        "label": "Thread",
+                        "unit": null
+                      },
+                      {
+                        "key": "part",
+                        "label": "Part",
+                        "unit": null
+                      },
+                      {
+                        "key": "diameter",
+                        "label": "Dia.",
+                        "unit": "length"
+                      },
+                      {
+                        "key": "pitch",
+                        "label": "Pitch",
+                        "unit": "length"
+                      },
+                      {
+                        "key": "size",
+                        "label": "Size",
+                        "unit": "length"
+                      },
+                      {
+                        "key": "tolerance",
+                        "label": "Tol.",
+                        "unit": "length"
+                      }
+                    ],
+                    "select": "single",
+                    "on_select": null,
+                    "on_edit": "edit"
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "text": "Double-click a thread to edit it. Refresh after changes."
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "workspaces": []
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+ "entry": "create",
+ "description": "The default matched pair: grooved knob screw and ribbed nut, two closed bodies",
+ "params": {},
+ "expect": {
+  "reply": {
+   "result": {
+    "prefix": "PT1",
+    "bodies": [
+     "PT1 Screw",
+     "PT1 Nut"
+    ]
+   }
+  },
+  "model": {
+   "total": {
+    "volume_mm3": 4994.8
+   }
+  },
+  "tolerance": 0.01
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "entry": "create",
+ "description": "The 40 mm container preset: a neck and a blind screw-on lid",
+ "params": {
+  "preset": "container-40"
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "bodies": [
+     "PT1 Screw",
+     "PT1 Cap"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,35 @@
+[package]
+name = "printable-threads"
+version = "0.3.1"
+edition = "2024"
+description = "Printable rounded threads, knob screws and matching nuts for SolidCraft"
+license = "MIT"
+publish = false
+
+# A crate of its own, not part of any workspace around it.
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "pt-dev"
+path = "src/bin/pt_dev.rs"
+
+[features]
+# The docked panel needs SolidCraft 0.50 (ui@0.1). Build with --no-default-features for 0.47.
+default = ["panel"]
+panel = []
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wit-bindgen = "0.63"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"

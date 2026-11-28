@@ -1,4 +1,5 @@
 name: Build installers and release
+# Fusion add-in. Push a tag v<version> matching PrintableThreads/PrintableThreads.manifest.
 on:
   push:
     tags: ['v*']
@@ -58,11 +59,17 @@ jobs:
             dist/*.zip
           if-no-files-found: error
   publish:
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    concurrency:
+      group: release-fusion
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -70,10 +77,18 @@ jobs:
           pattern: installers-*
           merge-multiple: true
           path: dist
-      - name: Create checksums and publish main release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
+      - name: Publish the versioned release
         run: |
           python packaging/build.py --checksums-only
-          gh release create "$RELEASE_TAG" dist/* --verify-tag --latest --title "Printable Threads $RELEASE_TAG" --notes-file "docs/RELEASE-${RELEASE_TAG#v}.md"
+          python .github/scripts/release.py notes --product fusion --tag "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" --source "docs/RELEASE-${RELEASE_TAG#v}.md" dist > notes.md
+          gh release create "$RELEASE_TAG" dist/* --verify-tag --latest \
+            --title "Printable Threads for Fusion $RELEASE_TAG" --notes-file notes.md
+      - name: Refresh the one-click fusion-latest release
+        run: |
+          python .github/scripts/release.py stable --product fusion dist stable
+          python .github/scripts/release.py notes --product fusion --tag fusion-latest \
+            --repo "$GITHUB_REPOSITORY" --source "docs/RELEASE-${RELEASE_TAG#v}.md" stable > latest.md
+          gh release delete fusion-latest --cleanup-tag --yes || true
+          gh release create fusion-latest stable/* --target "$GITHUB_SHA" --latest=false \
+            --title "Printable Threads for Fusion: latest ($RELEASE_TAG)" --notes-file latest.md

@@ -1,0 +1,31 @@
+{
+ "entry": "apply",
+ "description": "Thread a 12 mm shaft standing on a plate, its whole length",
+ "design": "shaft.sc",
+ "params": {
+  "faces": [
+   {
+    "type": "face",
+    "body": "Base",
+    "index": 6,
+    "point": [
+     5.742445293039638,
+     -1.7390578071033078,
+     24.15954482712548
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "kind": "shaft",
+    "diameter": 12,
+    "length": 20,
+    "bodies": [
+     "Base"
+    ]
+   }
+  }
+ }
+}

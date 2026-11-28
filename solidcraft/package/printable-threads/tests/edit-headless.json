@@ -1,0 +1,17 @@
+{
+ "entry": "edit",
+ "description": "Edit opens a form, which a headless run refuses with directions",
+ "design": "shaft.sc",
+ "params": {
+  "thread": [
+   {
+    "type": "body",
+    "name": "Base"
+   }
+  ]
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "was not made by Printable Threads"
+ }
+}
