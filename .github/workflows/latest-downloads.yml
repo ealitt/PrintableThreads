@@ -29,7 +29,8 @@ jobs:
       RELEASE_TAG: ${{ inputs.tag }}
     steps:
       # The scripts come from the default branch (older tags predate them); only the release
-      # notes and the target commit come from the tag.
+      # notes come from the tag. The rolling tag is placed on the default branch: the Actions
+      # token may not create a ref at an older commit whose workflow files differ (HTTP 403).
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -53,5 +54,5 @@ jobs:
           python3 .github/scripts/release.py notes --product "$PRODUCT" --tag "$PRODUCT-latest" \
             --repo "$GITHUB_REPOSITORY" --source "$source" "${extra[@]}" stable > latest.md
           gh release delete "$PRODUCT-latest" --cleanup-tag --yes || true
-          gh release create "$PRODUCT-latest" stable/* --target "$(git rev-list -n 1 "$RELEASE_TAG")" --latest=false \
+          gh release create "$PRODUCT-latest" stable/* --target "$(git rev-parse HEAD)" --latest=false \
             --title "Printable Threads for $name: latest ($version)" --notes-file latest.md
