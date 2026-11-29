@@ -1,3 +1,12 @@
+# Printable Threads for SolidCraft 0.3.2
+
+A release-process update; the plugin's commands and geometry are unchanged from 0.3.1.
+
+- Published by the corrected release workflow, which also refreshes the one-click
+  `solidcraft-latest` downloads (`PrintableThreads-SolidCraft.zip` for SolidCraft 0.50+,
+  `PrintableThreads-SolidCraft-0.47.zip` for 0.47–0.49) in the same run.
+- Tested in SolidCraft 0.51.1: `plugin check` clean for both packages and all host tests passing.
+
 # Printable Threads for SolidCraft 0.3.1
 
 - **Panel placement**: the Printable Threads panel docks on the left, below the Browser (or on

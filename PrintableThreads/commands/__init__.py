@@ -17,7 +17,7 @@ from ..lib import events
 
 PREFIX='PrintableThreads_'
 MENU_ID=PREFIX+'menu'
-VERSION='0.5.5'
+VERSION='0.5.6'
 COMMANDS=[('create','Create Printable Thread','Create a screw, female part, or matched pair.'),
           ('apply','Apply Printable Thread','Apply a continuous printable thread across coaxial faces, bodies and occurrences.'),
           ('edit','Edit Printable Thread','Regenerate a fastener made by this add-in.'),
