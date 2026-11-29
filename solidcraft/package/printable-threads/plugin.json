@@ -1,7 +1,7 @@
 {
   "id": "printable-threads",
   "name": "Printable Threads",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Printable rounded threads: knob screws, matching nuts and caps, and threads on existing shafts and bores, all driven by parameters.",
   "capabilities": [
     "commands@0.2",

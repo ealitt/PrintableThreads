@@ -1,6 +1,6 @@
 [package]
 name = "printable-threads"
-version = "0.3.1"
+version = "0.3.2"
 edition = "2024"
 description = "Printable rounded threads, knob screws and matching nuts for SolidCraft"
 license = "MIT"
